@@ -5,7 +5,7 @@
  * ========================================================================== */
 "use strict";
 
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 const STORAGE_KEY = "chemie7_progress_v1";
 const GRADE_ORDER = ["5–6", "7–8", "9–10"];
 const GRADE_LABELS = { "5–6": "🎒 Klasse 5–6", "7–8": "🔬 Klasse 7–8", "9–10": "⚗️ Klasse 9–10" };
@@ -227,8 +227,15 @@ function renderSection(app, topic, secIndex) {
   });
   html += '</span></div>';
 
-  /* Lernkarte */
-  html += '<div class="card"><div class="illu">' + sec.svg + '</div>' + sec.card + '</div>';
+  /* Lernkarte – Bild (mit Quellenangabe) oder inline SVG */
+  let illu;
+  if (sec.media) {
+    illu = '<img class="illu-img" src="' + sec.media.src + '" alt="' + esc(sec.media.alt) + '" loading="lazy" />' +
+      '<p class="credit">🖼️ Bild: ' + esc(sec.media.source) + '</p>';
+  } else {
+    illu = '<div class="illu">' + sec.svg + '</div>';
+  }
+  html += '<div class="card">' + illu + sec.card + '</div>';
 
   /* Frage */
   const q = sec.question;

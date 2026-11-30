@@ -19,7 +19,18 @@ Vanille HTML/CSS/JavaScript – **kein Build-Schritt, keine Frameworks, keine np
 | `app.js` | Logik: Hash-Routing, Rendering, Quiz, Hilfen, localStorage-Fortschritt, `APP_VERSION` |
 | `sw.js` | Service Worker fürs Offline-Laden |
 
-**Grafiken:** Alle Icons und Illustrationen sind **selbst erstellte inline SVGs** (keine externen Dateien, keine urheberrechtlich geschützten Bilder, keine Quellenangabe nötig, offline-sicher). Falls später echte Fotos/GIFs gewünscht sind: nur freie Lizenzen (z. B. Wikimedia Commons CC-BY/CC0) mit Quellenangabe – dann aber nicht mehr offline.
+**Grafiken:** Icons und die meisten Illustrationen sind **selbst erstellte inline SVGs** (gemeinfrei, offline-sicher). Für das Thema **Salze** werden zusätzlich **Bilder von Wikimedia Commons** verwendet – lokal in `assets/` gespeichert (weiterhin offline nutzbar), jeweils mit Lizenzangabe direkt unter dem Bild in der App und in der Tabelle unten.
+
+### Bildquellen (assets/)
+
+| Datei | Motiv | Quelle / Urheber | Lizenz |
+|---|---|---|---|
+| `assets/ionenbildung.svg` | Elektronenübergang Na/Cl → Ionen | „Ionic bonding.svg“, EliseEtc – [commons.wikimedia.org/wiki/File:Ionic_bonding.svg](https://commons.wikimedia.org/wiki/File:Ionic_bonding.svg) | CC BY-SA 3.0 |
+| `assets/nacl-gitter.svg` | NaCl-Ionengitter (Kristallstruktur) | „NaCl octahedra.svg“, Goran_tek-en – [commons.wikimedia.org/wiki/File:NaCl_octahedra.svg](https://commons.wikimedia.org/wiki/File:NaCl_octahedra.svg) | CC BY-SA 4.0 |
+| `assets/halit.jpg` | Halit-Kristall (Steinsalz) | „Halite-rock-salt-inowroclaw-poland.jpg“, Zbynek Burival – [commons.wikimedia.org/wiki/File:Halite-rock-salt-inowroclaw-poland.jpg](https://commons.wikimedia.org/wiki/File:Halite-rock-salt-inowroclaw-poland.jpg) | CC BY-SA 4.0 |
+| `assets/nacl-molekuel.png` | NaCl-Molekül (3D-Modell) | „Sodium-chloride-monomer-3D-vdW.png“, Claudio Pistilli – [commons.wikimedia.org/wiki/File:Sodium-chloride-monomer-3D-vdW.png](https://commons.wikimedia.org/wiki/File:Sodium-chloride-monomer-3D-vdW.png) | Public Domain |
+
+Neue externe Bilder: nur freie Lizenzen (CC0 / Public Domain / CC-BY / CC-BY-SA) von Wikimedia Commons o. Ä., lokal nach `assets/` laden und hier + per `media.source` im Abschnitt eintragen.
 
 ## Themen & Tiefe Links (Hash-Routing, direkt aufrufbar, QR-Code-tauglich)
 
@@ -64,7 +75,9 @@ Beim Neuladen bleibt die Position erhalten (alles clientseitig über `location.h
     {
       id: "abschnitt-1",
       title: "Titel des Abschnitts",
-      svg: '<svg …>…</svg>',    // inline SVG-Illustration
+      svg: '<svg …>…</svg>',    // inline SVG-Illustration (Fallback)
+      // ODER externes legales Bild (lokal in assets/, mit Quellenangabe):
+      media: { src: "assets/bild.jpg", alt: "Beschreibung", source: "Titel, Urheber, Lizenz – Quelle" },
       card: "<h3>…</h3><p>…</p>", // HTML der Lernkarte
       question: {
         q: "Frage?",
@@ -91,6 +104,7 @@ Beim Neuladen bleibt die Position erhalten (alles clientseitig über `location.h
 
 | Version | Änderung |
 |---|---|
+| v1.1.1 | Thema **Salze**: legale Wikimedia-Commons-Bilder lokal eingebunden (mit Lizenzangabe in App + README); SVG-Überläufe gefixt |
 | v1.1.0 | Erweiterung auf **Klasse 5–10** nach Kerncurriculum Niedersachsen (Oberschule): 10 Themen in 3 Jahrgangsgruppen (5–6: Labor-Start, Stoffe, Trennen · 7–8: Brenner, Teilchenmodell, Reaktion/Feuer · 9–10: Atombau/PSE, Salze, Säuren/Basen, Organik); Startseite nach Jahrgängen sortiert; Suche blendet passende Gruppen aus |
 | v1.0.0 | Erstveröffentlichung Klasse 7: 6 Themen mit Lernpfaden, Hash-Routing, localStorage, Offline-Modus |
 

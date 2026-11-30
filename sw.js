@@ -1,7 +1,8 @@
 /* sw.js – minimaler Service Worker: nach dem ersten Laden läuft die App offline. */
 "use strict";
-const CACHE = "chemie-sek1-v1.1.0";
-const FILES = ["./", "index.html", "styles.css", "app.js", "topics.js"];
+const CACHE = "chemie-sek1-v1.1.1";
+const FILES = ["./", "index.html", "styles.css", "app.js", "topics.js",
+  "assets/ionenbildung.svg", "assets/nacl-gitter.svg", "assets/halit.jpg", "assets/nacl-molekuel.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
