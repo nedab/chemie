@@ -5,8 +5,10 @@
  * ========================================================================== */
 "use strict";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const STORAGE_KEY = "chemie7_progress_v1";
+const GRADE_ORDER = ["5–6", "7–8", "9–10"];
+const GRADE_LABELS = { "5–6": "🎒 Klasse 5–6", "7–8": "🔬 Klasse 7–8", "9–10": "⚗️ Klasse 9–10" };
 
 /* ---------------- Fortschritt (localStorage) ---------------- */
 function loadProgress() {
@@ -64,7 +66,7 @@ function crumbs(topic, secTitle) {
 }
 function footerHtml() {
   return '<div class="footer">' +
-    '<span>Chemie Klasse 7 · v' + APP_VERSION + " · offline nutzbar</span>" +
+    '<span>Chemie Sek I (Klasse 5–10) · v' + APP_VERSION + " · offline nutzbar</span>" +
     '<button class="reset-btn" id="resetBtn" type="button">🗑️ Fortschritt zurücksetzen</button>' +
     "</div>";
 }
@@ -108,23 +110,27 @@ function renderHome(app) {
   });
 
   let html = '';
-  html += '<div class="topbar"><h1 style="margin:0">🧪 Chemie Klasse 7</h1></div>';
-  html += '<p class="subtitle">Lern-App für die Oberschule Niedersachsen · wähle ein Thema!</p>';
+  html += '<div class="topbar"><h1 style="margin:0">🧪 Chemie Sek I</h1></div>';
+  html += '<p class="subtitle">Lern-App Oberschule Niedersachsen · Klassen 5–10 · wähle dein Thema!</p>';
   html += '<div class="search-wrap"><input id="search" type="search" placeholder="🔍 Thema suchen … z. B. ‚brenner‘" aria-label="Themen durchsuchen" autocomplete="off" /></div>';
-  html += '<div class="tiles" id="tiles">';
-  TOPICS.forEach(function (t) {
-    const tp = p.topics[t.id];
-    const stars = tp && tp.stars ? tp.stars : 0;
-    const done = countDone(p, t);
-    html += '<a class="tile" href="#/thema/' + t.id + '" data-search="' + esc((t.title + " " + t.subtitle + " " + t.keywords).toLowerCase()) + '">' +
-      '<span class="ticon">' + t.icon + '</span>' +
-      '<h2>' + esc(t.title) + '</h2>' +
-      '<p class="sub">' + esc(t.subtitle) + (done > 0 ? ' · ' + done + '/' + t.sections.length + ' erledigt' : '') + '</p>' +
-      '<span class="tstars">' + starsHtml(stars) + '</span>' +
-      '<span class="ver">' + esc(t.version) + '</span>' +
-      '</a>';
+  GRADE_ORDER.forEach(function (g) {
+    const inGrade = TOPICS.filter(function (t) { return t.grade === g; });
+    if (!inGrade.length) return;
+    html += '<section class="grade-group" data-grade="' + g + '"><h2 class="grade-head">' + (GRADE_LABELS[g] || g) + '</h2><div class="tiles">';
+    inGrade.forEach(function (t) {
+      const tp = p.topics[t.id];
+      const stars = tp && tp.stars ? tp.stars : 0;
+      const done = countDone(p, t);
+      html += '<a class="tile" href="#/thema/' + t.id + '" data-search="' + esc((t.title + " " + t.subtitle + " " + t.keywords).toLowerCase()) + '">' +
+        '<span class="ticon">' + t.icon + '</span>' +
+        '<h2>' + esc(t.title) + '</h2>' +
+        '<p class="sub">' + esc(t.subtitle) + (done > 0 ? ' · ' + done + '/' + t.sections.length + ' erledigt' : '') + '</p>' +
+        '<span class="tstars">' + starsHtml(stars) + '</span>' +
+        '<span class="ver">' + esc(t.version) + '</span>' +
+        '</a>';
+    });
+    html += '</div></section>';
   });
-  html += '</div>';
   html += '<p class="no-results hidden" id="noResults">😕 Kein Thema gefunden. Versuch es mit einem anderen Wort.</p>';
   html += footerHtml();
   app.innerHTML = html;
@@ -142,6 +148,11 @@ function renderHome(app) {
       tile.classList.toggle("hidden", !show);
       if (show) visible++;
     });
+    /* leere Jahrgangs-Gruppen bei aktiver Suche ausblenden */
+    Array.prototype.forEach.call(document.querySelectorAll(".grade-group"), function (grp) {
+      const any = grp.querySelectorAll(".tile:not(.hidden)").length > 0;
+      grp.classList.toggle("hidden", !any);
+    });
     noRes.classList.toggle("hidden", visible > 0);
   });
 
@@ -152,7 +163,7 @@ function renderHome(app) {
     }
   });
 
-  document.title = "Chemie Klasse 7 – Lern-App v" + APP_VERSION;
+  document.title = "Chemie Sek I (5–10) – Lern-App v" + APP_VERSION;
 }
 
 /* ---------------- Themen-Übersicht ---------------- */
@@ -165,7 +176,7 @@ function renderTopic(app, topic) {
   let html = crumbs(topic);
   html += '<div class="topbar"><a class="back-btn" href="#/" aria-label="Zurück zur Startseite">⬅️</a>' +
     '<div class="topic-head"><span class="ticon">' + topic.icon + '</span>' +
-    '<div><h1>' + esc(topic.title) + ' <span class="ver-pill">' + esc(topic.version) + '</span></h1>' +
+    '<div><h1>' + esc(topic.title) + ' <span class="ver-pill">' + esc(topic.version) + '</span> <span class="ver-pill">Klasse ' + esc(topic.grade) + '</span></h1>' +
     '<p class="subtitle" style="margin:0">' + esc(topic.subtitle) + '</p></div></div></div>';
 
   html += '<div class="progress"><span>📖 ' + done + ' von ' + topic.sections.length + ' Abschnitten erledigt</span>' +
@@ -189,7 +200,7 @@ function renderTopic(app, topic) {
   html += footerHtml();
   app.innerHTML = html;
   bindReset(app);
-  document.title = topic.title + " – Chemie Klasse 7 v" + APP_VERSION;
+  document.title = topic.title + " – Chemie Sek I v" + APP_VERSION;
 }
 
 /* ---------------- Abschnitt (Lernkarte + Frage) ---------------- */
@@ -318,7 +329,7 @@ function renderSection(app, topic, secIndex) {
     }
   });
 
-  document.title = sec.title + " – " + topic.title + " v" + APP_VERSION;
+  document.title = sec.title + " – " + topic.title + " v" + APP_VERSION + " · Klasse " + topic.grade;
 }
 
 /* ---------------- Abschlussseite pro Thema ---------------- */
@@ -354,7 +365,7 @@ function renderAbschluss(app, topic) {
   html += footerHtml();
   app.innerHTML = html;
   bindReset(app);
-  document.title = "Ergebnis: " + topic.title + " – Chemie Klasse 7 v" + APP_VERSION;
+  document.title = "Ergebnis: " + topic.title + " – Chemie Sek I v" + APP_VERSION;
 }
 
 /* ---------------- Reset-Button binden ---------------- */

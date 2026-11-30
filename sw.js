@@ -1,6 +1,6 @@
 /* sw.js – minimaler Service Worker: nach dem ersten Laden läuft die App offline. */
 "use strict";
-const CACHE = "chemie7-v1.0.0";
+const CACHE = "chemie-sek1-v1.1.0";
 const FILES = ["./", "index.html", "styles.css", "app.js", "topics.js"];
 
 self.addEventListener("install", function (e) {
