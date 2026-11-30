@@ -5,7 +5,7 @@
  * ========================================================================== */
 "use strict";
 
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
 const STORAGE_KEY = "chemie7_progress_v1";
 const GRADE_ORDER = ["5–6", "7–8", "9–10"];
 const GRADE_LABELS = { "5–6": "🎒 Klasse 5–6", "7–8": "🔬 Klasse 7–8", "9–10": "⚗️ Klasse 9–10" };
@@ -67,6 +67,7 @@ function crumbs(topic, secTitle) {
 function footerHtml() {
   return '<div class="footer">' +
     '<span>Chemie Sek I (Klasse 5–10) · v' + APP_VERSION + " · offline nutzbar</span>" +
+    '<span>Erstellt mit <b>Mistral Large 4</b> (KI-Agent via OpenCode) · nedab · Bilder: Wikimedia Commons, siehe Credit unter jedem Bild</span>' +
     '<button class="reset-btn" id="resetBtn" type="button">🗑️ Fortschritt zurücksetzen</button>' +
     "</div>";
 }
@@ -228,10 +229,11 @@ function renderSection(app, topic, secIndex) {
   html += '</span></div>';
 
   /* Lernkarte – Bild (mit Quellenangabe) oder inline SVG */
+  const media = sec.media || (typeof MEDIA !== "undefined" ? MEDIA[topic.id + "/" + sec.id] : null);
   let illu;
-  if (sec.media) {
-    illu = '<img class="illu-img" src="' + sec.media.src + '" alt="' + esc(sec.media.alt) + '" loading="lazy" />' +
-      '<p class="credit">🖼️ Bild: ' + esc(sec.media.source) + '</p>';
+  if (media) {
+    illu = '<img class="illu-img" src="' + media.src + '" alt="' + esc(media.alt) + '" loading="lazy" />' +
+      '<p class="credit">🖼️ Bild: ' + esc(media.source) + '</p>';
   } else {
     illu = '<div class="illu">' + sec.svg + '</div>';
   }

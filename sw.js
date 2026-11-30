@@ -1,12 +1,20 @@
 /* sw.js – minimaler Service Worker: nach dem ersten Laden läuft die App offline. */
 "use strict";
-const CACHE = "chemie-sek1-v1.1.1";
-const FILES = ["./", "index.html", "styles.css", "app.js", "topics.js",
-  "assets/ionenbildung.svg", "assets/nacl-gitter.svg", "assets/halit.jpg", "assets/nacl-molekuel.png"];
+const CACHE = "chemie-sek1-v1.2.0";
+const FILES = ["./", "index.html", "styles.css", "app.js", "topics.js", "media.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE)
+      .then(function (c) { return c.addAll(FILES); })
+      /* alle Bilder aus assets/ mit cachen (Liste kommt aus assets/manifest.json) */
+      .then(function () {
+        return fetch("assets/manifest.json")
+          .then(function (r) { return r.json(); })
+          .then(function (list) { return caches.open(CACHE).then(function (c) { return c.addAll(list); }); })
+          .catch(function () { /* ohne Manifest trotzdem ok – Bilder werden on demand gecached */ });
+      })
+      .then(function () { return self.skipWaiting(); })
   );
 });
 self.addEventListener("activate", function (e) {
