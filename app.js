@@ -5,7 +5,7 @@
  * ========================================================================== */
 "use strict";
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const STORAGE_KEY = "chemie7_progress_v1";
 const GRADE_ORDER = ["5–6", "7–8", "9–10"];
 const GRADE_LABELS = { "5–6": "🎒 Klasse 5–6", "7–8": "🔬 Klasse 7–8", "9–10": "⚗️ Klasse 9–10" };
@@ -32,14 +32,28 @@ function isDone(p, topicId, secId) {
   const t = p.topics[topicId];
   return !!(t && t.sections[secId] && t.sections[secId].done);
 }
-function maxHintOfTopic(p, topicId) {
+function isFailed(p, topicId, secId) {
   const t = p.topics[topicId];
-  if (!t) return 0;
-  let m = 0;
-  Object.keys(t.sections).forEach(function (k) { m = Math.max(m, t.sections[k].maxHint || 0); });
-  return m;
+  return !!(t && t.sections[secId] && t.sections[secId].failed);
 }
-function starsForHintLevel(maxHint) { return maxHint === 0 ? 3 : maxHint === 1 ? 2 : 1; }
+/* Sterne pro Abschnitt: 3 = beim ersten Versuch ohne Hilfe, −1 pro Hilfe, −1 pro Fehlversuch, mind. 1 */
+function sectionScore(rec) {
+  let s = 3;
+  if (rec && rec.maxHint > 0) s--;
+  if (rec && (rec.wrongAttempts || 0) > 0) s--;
+  return Math.max(1, s);
+}
+function starsForTopic(p, topic) {
+  let stars = 3;
+  topic.sections.forEach(function (s) {
+    const rec = p.topics[topic.id] && p.topics[topic.id].sections[s.id];
+    stars = Math.min(stars, sectionScore(rec || {}));
+  });
+  return stars;
+}
+function countFailed(p, topic) {
+  return topic.sections.filter(function (s) { return isFailed(p, topic.id, s.id); }).length;
+}
 function countDone(p, topic) {
   return topic.sections.filter(function (s) { return isDone(p, topic.id, s.id); }).length;
 }
@@ -187,8 +201,9 @@ function renderTopic(app, topic) {
   topic.sections.forEach(function (s, i) {
     const doneSec = isDone(p, topic.id, s.id);
     const unlocked = i === 0 || isDone(p, topic.id, topic.sections[i - 1].id);
+    const failedSec = isFailed(p, topic.id, s.id);
     const cls = doneSec ? "sec-row done" : unlocked ? "sec-row" : "sec-row locked";
-    const icon = doneSec ? "✅" : unlocked ? "▶️" : "🔒";
+    const icon = doneSec ? (failedSec ? "⚠️" : "✅") : unlocked ? "▶️" : "🔒";
     if (unlocked) {
       html += '<a class="' + cls + '" href="#/thema/' + topic.id + '/' + s.id + '">' +
         '<span class="num">' + (i + 1) + '</span><span>' + esc(s.title) + '</span><span class="st">' + icon + '</span></a>';
@@ -218,10 +233,11 @@ function renderSection(app, topic, secIndex) {
   html += '<div class="progress"><span>Abschnitt ' + (secIndex + 1) + ' von ' + topic.sections.length + '</span><span class="dots" role="navigation" aria-label="Abschnitte">';
   topic.sections.forEach(function (s, i) {
     const doneSec = isDone(p, topic.id, s.id);
+    const failedSec = isFailed(p, topic.id, s.id);
     const unlocked = i === 0 || isDone(p, topic.id, topic.sections[i - 1].id);
-    const cls = "dot " + (doneSec ? "done" : i === secIndex ? "current" : unlocked ? "" : "locked");
+    const cls = "dot " + (doneSec ? "done" + (failedSec ? " failed" : "") : i === secIndex ? "current" : unlocked ? "" : "locked");
     if (doneSec || i === secIndex) {
-      html += '<button type="button" class="' + cls + '" data-go="' + i + '" aria-label="Abschnitt ' + (i + 1) + '">' + (doneSec ? "✓" : i + 1) + '</button>';
+      html += '<button type="button" class="' + cls + '" data-go="' + i + '" aria-label="Abschnitt ' + (i + 1) + '">' + (doneSec ? (failedSec ? "⚠" : "✓") : i + 1) + '</button>';
     } else {
       html += '<span class="' + cls + '" aria-hidden="true">·</span>';
     }
@@ -270,6 +286,8 @@ function renderSection(app, topic, secIndex) {
   let busy = false;          /* Schutz gegen Doppel-Tippen */
   let hintLevel = 0;         /* 0 = keine Hilfe, 1–3 = Stufe */
   let solved = false;
+  let wrongAttempts = 0;     /* Fehlversuche – nach 2 wird die Lösung gezeigt und der Abschnitt als „noch üben" markiert */
+  let failed = false;
   const opts = app.querySelectorAll(".opt");
   const fb = document.getElementById("feedback");
   const hintsBox = document.getElementById("hints");
@@ -289,7 +307,7 @@ function renderSection(app, topic, secIndex) {
     busy = true;
     hintLevel++;
     /* Hilfe merken → beeinflusst die Sterne */
-    const rec = tp.sections[sec.id] || { done: false, maxHint: 0 };
+    const rec = tp.sections[sec.id] || { done: false, maxHint: 0, wrongAttempts: 0, failed: false };
     rec.maxHint = Math.max(rec.maxHint || 0, hintLevel);
     tp.sections[sec.id] = rec;
     saveProgress(p);
@@ -306,9 +324,10 @@ function renderSection(app, topic, secIndex) {
         solved = true;
         btn.classList.add("correct");
         Array.prototype.forEach.call(opts, function (b) { b.disabled = true; });
-        /* Abschnitt als erledigt speichern */
-        const rec = tp.sections[sec.id] || { done: false, maxHint: 0 };
+        /* Abschnitt als erledigt speichern – ein später richtiger Versuch löscht eine frühere „noch üben"-Markierung */
+        const rec = tp.sections[sec.id] || { done: false, maxHint: 0, wrongAttempts: 0, failed: false };
         rec.done = true;
+        rec.failed = false;
         tp.sections[sec.id] = rec;
         saveProgress(p);
         fb.textContent = "🎉 Richtig! " + q.why;
@@ -317,13 +336,38 @@ function renderSection(app, topic, secIndex) {
         nextBtn.textContent = secIndex + 1 < topic.sections.length ? "Weiter ➜" : "Zum Ergebnis 🏁";
         busy = false;
       } else {
-        btn.classList.add("wrong");
-        fb.textContent = "🙈 Nicht ganz – versuch es noch einmal! Du schaffst das! 💪";
-        fb.className = "feedback fb-bad";
-        setTimeout(function () {
-          btn.classList.remove("wrong");
-          busy = false; /* erneutes Tippen erlaubt */
-        }, 450);
+        wrongAttempts++;
+        const recW = tp.sections[sec.id] || { done: false, maxHint: 0, wrongAttempts: 0, failed: false };
+        recW.wrongAttempts = wrongAttempts;
+        tp.sections[sec.id] = recW;
+        saveProgress(p);
+        if (wrongAttempts >= 2) {
+          /* FEHLVERSUCHE aufgebraucht → Lösung zeigen, Abschnitt als „noch üben" markieren (Scheitern ist möglich!) */
+          solved = true;
+          failed = true;
+          Array.prototype.forEach.call(opts, function (b, idx) {
+            b.disabled = true;
+            if (idx === q.c) b.classList.add("correct");
+            if (idx === i) b.classList.add("wrong");
+          });
+          const recF = tp.sections[sec.id];
+          recF.done = true;
+          recF.failed = true;
+          saveProgress(p);
+          fb.textContent = "🙈 Noch nicht ganz! Richtig wäre: „" + q.options[q.c] + "“. " + q.why + " → als ‚noch üben‘ markiert.";
+          fb.className = "feedback fb-bad";
+          nextBtn.classList.remove("hidden");
+          nextBtn.textContent = secIndex + 1 < topic.sections.length ? "Weiter ➜" : "Zum Ergebnis 🏁";
+          busy = false;
+        } else {
+          btn.classList.add("wrong");
+          fb.textContent = "🙈 Nicht ganz – noch ein Versuch! 💪 (Fehlversuch " + wrongAttempts + " von 2)";
+          fb.className = "feedback fb-bad";
+          setTimeout(function () {
+            btn.classList.remove("wrong");
+            busy = false; /* erneutes Tippen erlaubt, aber begrenzt */
+          }, 450);
+        }
       }
     });
   });
@@ -348,17 +392,21 @@ function renderAbschluss(app, topic) {
   const allDone = topic.sections.every(function (s) { return isDone(p, topic.id, s.id); });
   let stars = 0;
   if (allDone) {
-    stars = starsForHintLevel(maxHintOfTopic(p, topic.id));
+    stars = starsForTopic(p, topic); /* schwächster Abschnitt bestimmt die Sterne */
     tp.stars = Math.max(tp.stars || 0, stars); /* beste Leistung zählt */
     saveProgress(p);
   } else {
     stars = tp.stars || 0;
   }
+  const failedCount = countFailed(p, topic);
   const nextTopic = TOPICS[TOPICS.indexOf(topic) + 1];
 
-  let msg = stars === 3 ? "Perfekt! Ohne Hilfe gelöst – du bist ein Chemie-Profi! 🏆"
-    : stars === 2 ? "Super gemacht! Fast alles ohne große Hilfe! 👍"
-    : "Gut gemacht! Beim nächsten Mal klappt es bestimmt ohne Hilfe! 💪";
+  let msg = stars === 3 ? "Perfekt! Alles beim ersten Versuch ohne Hilfe gelöst – du bist ein Chemie-Profi! 🏆"
+    : stars === 2 ? "Super gemacht! Nur kleine Hilfe oder ein Fehlversuch! 👍"
+    : "Geschafft – aber nicht alles auf Anhieb! 💪";
+  if (failedCount > 0) {
+    msg += " ⚠️ " + failedCount + " Abschnitt(e) waren nicht beim ersten Versuch lösbar – übe sie über die Punkte nochmal!";
+  }
 
   let html = crumbs(topic, "Ergebnis");
   html += '<div class="topbar"><a class="back-btn" href="#/thema/' + topic.id + '" aria-label="Zurück zum Thema">⬅️</a>' +

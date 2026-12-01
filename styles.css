@@ -178,6 +178,7 @@ p { line-height: 1.55; }
 button.dot { cursor: pointer; }
 button.dot:active { transform: scale(.9); }
 .dot.done { background: var(--good); color: #fff; }
+.dot.done.failed { background: var(--warn); }
 .dot.current { background: var(--accent); color: #fff; outline: 3px solid #bae6fd; }
 .dot.locked { opacity: .45; cursor: not-allowed; }
 

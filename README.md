@@ -137,12 +137,22 @@ Beim Neuladen bleibt die Position erhalten (alles clientseitig über `location.h
 
 | Version | Änderung |
 |---|---|
+| v1.3.0 | **Scheitern möglich**: max. 2 Fehlversuche pro Frage – danach wird die Lösung angezeigt und der Abschnitt als „⚠ noch üben" markiert; Sterne = schwächster Abschnitt (3 = erster Versuch ohne Hilfe, −1 pro Hilfe/Fehlversuch). CSP-Meta-Tag gegen XSS; Security-Review (siehe unten) |
 | v1.2.0 | **Alle Themen mit echten Bildern**: 31/40 Abschnitte mit legalen Wikimedia-Commons-Bildern (lokal in `assets/`, Quellenangabe in App + README, Zuordnung in `media.js`); „Erstellt mit Mistral Large 4 (KI)“ in Fußzeile + README; SW cached alle Assets (manifest.json) |
 | v1.1.1 | Thema **Salze**: legale Wikimedia-Commons-Bilder lokal eingebunden (mit Lizenzangabe in App + README); SVG-Überläufe gefixt |
 | v1.1.0 | Erweiterung auf **Klasse 5–10** nach Kerncurriculum Niedersachsen (Oberschule): 10 Themen in 3 Jahrgangsgruppen (5–6: Labor-Start, Stoffe, Trennen · 7–8: Brenner, Teilchenmodell, Reaktion/Feuer · 9–10: Atombau/PSE, Salze, Säuren/Basen, Organik); Startseite nach Jahrgängen sortiert; Suche blendet passende Gruppen aus |
 | v1.0.0 | Erstveröffentlichung Klasse 7: 6 Themen mit Lernpfaden, Hash-Routing, localStorage, Offline-Modus |
 
 Globale App-Version: `APP_VERSION` in `app.js`. Pro Thema: `version` in `topics.js`.
+
+## Sicherheit (statische App)
+
+- **Keine externen Aufrufe:** die App lädt nur Dateien vom eigenen Repo (GitHub Pages) – keine APIs, kein Tracking, keine Cookies
+- **Keine personenbezogenen Daten:** Fortschritt liegt nur in `localStorage` des jeweiligen Geräts
+- **Content-Security-Policy** als Meta-Tag in `index.html`: nur `script-src 'self'` (keine Inline-Skripte), `img-src 'self' data:`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` – verhindert XSS, falls Inhalte einmal manipuliert würden
+- **Eingaben werden escaped:** alle Texte aus `topics.js`/`media.js` laufen durch `esc()`, bevor sie ins DOM kommen; Hash-Routing wird nie ungeprüft ins HTML geschrieben
+- **Service Worker** cached nur same-origin GETs
+- Hinweis: GitHub Pages erlaubt keine eigenen HTTP-Header – das CSP-Meta-Tag ist hier das wirksamste Mittel
 
 ## Lizenz
 
