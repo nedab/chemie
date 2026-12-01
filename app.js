@@ -5,7 +5,7 @@
  * ========================================================================== */
 "use strict";
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const STORAGE_KEY = "chemie7_progress_v1";
 const GRADE_ORDER = ["5–6", "7–8", "9–10"];
 const GRADE_LABELS = { "5–6": "🎒 Klasse 5–6", "7–8": "🔬 Klasse 7–8", "9–10": "⚗️ Klasse 9–10" };
@@ -78,10 +78,13 @@ function crumbs(topic, secTitle) {
   }
   return h + "</nav>";
 }
+const DISCLAIMER = "⚠️ Inhalte KI-unterstützt erstellt (Mistral Large 4) – ohne Gewähr auf Richtigkeit, nur als Anregung zum Üben. Maßgeblich sind Unterricht & Kerncurriculum.";
+
 function footerHtml() {
   return '<div class="footer">' +
     '<span>Chemie Sek I (Klasse 5–10) · v' + APP_VERSION + " · offline nutzbar</span>" +
     '<span>Erstellt mit <b>Mistral Large 4</b> (KI-Agent via OpenCode) · nedab · Bilder: Wikimedia Commons, siehe Credit unter jedem Bild</span>' +
+    '<span class="disclaimer-line">' + DISCLAIMER + '</span>' +
     '<button class="reset-btn" id="resetBtn" type="button">🗑️ Fortschritt zurücksetzen</button>' +
     "</div>";
 }
@@ -127,6 +130,7 @@ function renderHome(app) {
   let html = '';
   html += '<div class="topbar"><h1 style="margin:0">🧪 Chemie Sek I</h1></div>';
   html += '<p class="subtitle">Lern-App Oberschule Niedersachsen · Klassen 5–10 · wähle dein Thema!</p>';
+  html += '<div class="disclaimer">' + DISCLAIMER + '</div>';
   html += '<div class="search-wrap"><input id="search" type="search" placeholder="🔍 Thema suchen … z. B. ‚brenner‘" aria-label="Themen durchsuchen" autocomplete="off" /></div>';
   GRADE_ORDER.forEach(function (g) {
     const inGrade = TOPICS.filter(function (t) { return t.grade === g; });

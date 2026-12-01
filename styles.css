@@ -179,6 +179,14 @@ button.dot { cursor: pointer; }
 button.dot:active { transform: scale(.9); }
 .dot.done { background: var(--good); color: #fff; }
 .dot.done.failed { background: var(--warn); }
+
+/* ---------- KI-Haftungshinweis ---------- */
+.disclaimer {
+  background: #fffbeb; border: 2px solid #fcd34d; color: #92400e;
+  border-radius: 16px; padding: 12px 16px; margin: 4px 0 14px;
+  font-size: .95rem; font-weight: 600; line-height: 1.45;
+}
+.disclaimer-line { flex-basis: 100%; font-size: .8rem; }
 .dot.current { background: var(--accent); color: #fff; outline: 3px solid #bae6fd; }
 .dot.locked { opacity: .45; cursor: not-allowed; }
 

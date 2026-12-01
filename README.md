@@ -21,6 +21,10 @@ Vanille HTML/CSS/JavaScript – **kein Build-Schritt, keine Frameworks, keine np
 
 **Grafiken:** Icons und einige Schemata sind **selbst erstellte inline SVGs** (gemeinfrei, offline-sicher). **31 der 40 Abschnitte** nutzen echte Fotos/Grafiken von **Wikimedia Commons** – lokal in `assets/` gespeichert (weiterhin offline nutzbar), jeweils mit Lizenzangabe direkt unter dem Bild in der App und in der Tabelle unten. Die Zuordnung Abschnitt → Bild steht in `media.js`.
 
+## ⚠️ Haftungshinweis (wichtig)
+
+Die Inhalte dieser App wurden **mit KI-Unterstützung erstellt (Mistral Large 4 via OpenCode)** und sind **nicht fachlich geprüft**. Es besteht **keine Gewährleistung auf Richtigkeit und Vollständigkeit** – die App ist **nur eine Anregung zum Üben**. Maßgeblich für Unterricht und Prüfung sind das **Kerncurriculum** und der Unterricht der Lehrkraft. Fehler gefunden? Bitte der Lehrkraft melden.
+
 ## Erstellt mit
 
 - **Code & Lerninhalte:** erstellt mit **Mistral Large 4** (KI-Agent via **OpenCode**) im Auftrag von **nedab** – fachlich geprüft und kuratiert
@@ -137,6 +141,7 @@ Beim Neuladen bleibt die Position erhalten (alles clientseitig über `location.h
 
 | Version | Änderung |
 |---|---|
+| v1.3.1 | **KI-Haftungshinweis** auf Startseite, in der Fußzeile und hier im README: Inhalte KI-unterstützt erstellt, ohne Gewähr auf Richtigkeit, nur Übungsanregung |
 | v1.3.0 | **Scheitern möglich**: max. 2 Fehlversuche pro Frage – danach wird die Lösung angezeigt und der Abschnitt als „⚠ noch üben" markiert; Sterne = schwächster Abschnitt (3 = erster Versuch ohne Hilfe, −1 pro Hilfe/Fehlversuch). CSP-Meta-Tag gegen XSS; Security-Review (siehe unten) |
 | v1.2.0 | **Alle Themen mit echten Bildern**: 31/40 Abschnitte mit legalen Wikimedia-Commons-Bildern (lokal in `assets/`, Quellenangabe in App + README, Zuordnung in `media.js`); „Erstellt mit Mistral Large 4 (KI)“ in Fußzeile + README; SW cached alle Assets (manifest.json) |
 | v1.1.1 | Thema **Salze**: legale Wikimedia-Commons-Bilder lokal eingebunden (mit Lizenzangabe in App + README); SVG-Überläufe gefixt |
