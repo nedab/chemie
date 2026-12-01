@@ -141,6 +141,7 @@ Beim Neuladen bleibt die Position erhalten (alles clientseitig über `location.h
 
 | Version | Änderung |
 |---|---|
+| v1.3.2 | **Format-Tags fix** (`<b>` in Antworten rendert korrekt, Allowlist-Sanitizer `richText()`, XSS-sicher) + **SVG-Clipping fix**: `overflow: visible` – Text wird nicht mehr am Bildrand abgeschnitten |
 | v1.3.1 | **KI-Haftungshinweis** auf Startseite, in der Fußzeile und hier im README: Inhalte KI-unterstützt erstellt, ohne Gewähr auf Richtigkeit, nur Übungsanregung |
 | v1.3.0 | **Scheitern möglich**: max. 2 Fehlversuche pro Frage – danach wird die Lösung angezeigt und der Abschnitt als „⚠ noch üben" markiert; Sterne = schwächster Abschnitt (3 = erster Versuch ohne Hilfe, −1 pro Hilfe/Fehlversuch). CSP-Meta-Tag gegen XSS; Security-Review (siehe unten) |
 | v1.2.0 | **Alle Themen mit echten Bildern**: 31/40 Abschnitte mit legalen Wikimedia-Commons-Bildern (lokal in `assets/`, Quellenangabe in App + README, Zuordnung in `media.js`); „Erstellt mit Mistral Large 4 (KI)“ in Fußzeile + README; SW cached alle Assets (manifest.json) |

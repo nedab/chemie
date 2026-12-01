@@ -317,3 +317,7 @@ button.dot:active { transform: scale(.9); }
   html { font-size: 17px; }
   h1 { font-size: 1.35rem; }
 }
+
+/* ---------- SVG: nichts abschneiden (Text nicht verschluckt) ---------- */
+.card .illu svg, .ticon svg { overflow: visible; }
+.card .illu { margin-bottom: 16px; }
